@@ -210,7 +210,7 @@
       return `<section class="purpose"><h2>Before you begin</h2>
         <p>This course is here to give you clarity about your role and how your team works together. Here is what to expect.</p>
         <ul class="bullets">
-          <li><strong>Your time.</strong> The course takes no more than 6 hours. You can complete it during a professional development day, or during time your school or district provides.</li>
+          <li><strong>Your time.</strong> The course takes at least 6 hours, and it may take more. Take the time you need to read, practice, and reflect. You can complete it during professional development time, or during time your school or district provides.</li>
           <li><strong>Your certificate.</strong> It shows your course hours and your knowledge check score. Use your time well, and review your work before you submit the knowledge check.</li>
           <li><strong>Passing.</strong> You earn the certificate when you pass the knowledge check with ${CONFIG.course.assessment.passMark} of ${CONFIG.course.assessment.items}. You can retake it. The correct answers appear after you pass, or after your 3rd attempt.</li>
           <li><strong>Your signature.</strong> You confirm the knowledge check is your own work before you submit it. When your certificate arrives, you print it, then sign and date it.</li>
@@ -274,7 +274,7 @@
     how() {
       return h`<section class="reading center fade" style="max-width:720px">
         <p class="eyebrow">Take the tour</p><h1>How the course works</h1>
-        <p class="lede">Each lesson takes about 25 minutes. Your progress saves, so you can stop and pick up where you left off.</p>${raw(view.purpose())}<h2>How to move through the course</h2>
+        <p class="lede">Plan at least 30 minutes for each lesson and 20 minutes for each scenario. Your progress saves, so you can stop and pick up where you left off.</p>${raw(view.purpose())}<h2>How to move through the course</h2>
         <ol class="steps">
           <li><div><strong>Get ready in 10 minutes.</strong> Find a quiet space. Your Payhip download includes the Course Workbook, a PDF with a page for every lesson, tool, and scenario. Print it, or download it to a computer or iPad and write on it. Keep it next to you as you go, and write your start date on Your course map.</div></li><li><div><strong>Write and reflect in your workbook.</strong> Each lesson page has space for notes and takeaways, and each tool has a My notes column. The last pages hold your reflection. Your school or district may choose to collect your workbook as a record of your learning.</div></li>
           <li><div><strong>Start with Lesson 1.</strong> Work through the 11 lessons and 6 practice scenarios in order. Each lesson opens with a classroom moment and teaches 1 skill you can use the same day. You study an example, make decisions, respond and discover a solution, and fill in a printable tool for your classroom. Each scenario is a classroom story with several decisions. You can return to any lesson you finished.</div></li>
