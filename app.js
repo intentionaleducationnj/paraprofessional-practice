@@ -210,7 +210,7 @@
       return `<section class="purpose"><h2>Before you begin</h2>
         <p>This course is here to give you clarity about your role and how your team works together. Here is what to expect.</p>
         <ul class="bullets">
-          <li><strong>Your time.</strong> The course takes at least 6 hours, and it may take more. Take the time you need to read, practice, and reflect. You can complete it during professional development time, or during time your school or district provides.</li>
+          <li><strong>Your time.</strong> The course takes at least 6 hours, and it may take more. Take the time you need to read, practice, and reflect. You can stop at any point. Your work saves as you go, and the course opens where you left off. You can complete it during professional development time, or during time your school or district provides.</li>
           <li><strong>Your certificate.</strong> It shows your course hours and your knowledge check score. Use your time well, and review your work before you submit the knowledge check.</li>
           <li><strong>Passing.</strong> You earn the certificate when you pass the knowledge check with ${CONFIG.course.assessment.passMark} of ${CONFIG.course.assessment.items}. You can retake it. The correct answers appear after you pass, or after your 3rd attempt.</li>
           <li><strong>Your signature.</strong> You confirm the knowledge check is your own work before you submit it. When your certificate arrives, you print it, then sign and date it.</li>
@@ -410,7 +410,7 @@
       }
       case 'tool':
         return `<section class="block interact tool-fields" data-block="${esc(b.id)}" data-kind="tool">
-          <h3>${esc(b.heading)}</h3>${b.why ? `<p class="frame">${esc(b.why)}</p>` : ''}<p>${esc(b.description)}${ctx.wb ? ` It is on page ${ctx.wb.tool} of your workbook, and the blank PDF is in My tools.` : ''}</p>
+          <h3>${esc(b.heading)}</h3>${b.why ? `<p class="frame">${esc(b.why)}</p>` : ''}<p>${esc(b.description)}${ctx.wb ? ` It is on page ${ctx.wb.tool} of your workbook, and the blank PDF is in My tools.` : ''}</p><p class="small muted">Practice it here with fictional details. What you type saves to your account. When you are ready to use it at school, print a blank copy from My tools.</p>
           ${b.fields.map(f => `<div class="field"><label for="t-${esc(b.id)}-${esc(f.id)}">${esc(f.label)}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</label><textarea id="t-${esc(b.id)}-${esc(f.id)}" data-save="${esc(b.id)}.${esc(f.id)}" rows="2">${esc(responses[`${b.id}.${f.id}`] || '')}</textarea></div>`).join('')}
           <p class="privacy">${esc(CONFIG.course.privacyNote)}</p>
           <div class="row"><button class="btn secondary sm" data-savenow>Save tool</button><a class="btn quiet sm" href="#/tools">Open My tools to print</a></div>
@@ -491,7 +491,7 @@
       <h1>${esc(it.title)}</h1>
       ${it.goal ? `<div class="goalcard"><div><p class="gc-label">Your goal</p><p class="gc-goal">${esc(it.goal)}</p></div><div><p class="gc-label">Why it matters</p><p>${esc(it.why || '')}</p></div><div><p class="gc-label">By the end</p><p>${esc(it.outcome)}</p></div></div>` : `<p class="outcome">${esc(it.outcome)}</p>`}
       <p class="wbref">${kind === 'lesson' ? `<strong>Workbook pages ${wb.notes} and ${wb.tool}.</strong> Notes on page ${wb.notes}. Your tool on page ${wb.tool}.` : `<strong>Workbook page ${wb.notes}.</strong> Space to reflect on this scenario.`}</p>
-      ${it.words && it.words.length ? `<details class="wordsbox" open><summary>Words to know</summary><p class="wb-all"><a href="#/glossary">See every special education word in the glossary</a></p><dl>${it.words.map(w => `<div><dt>${esc(w.t)}</dt><dd>${esc(w.d)}</dd></div>`).join('')}</dl></details>` : ''}
+      ${it.words && it.words.length ? `<details class="wordsbox" open><summary>Words to know</summary><p class="wb-all">You do not need to memorize these. You will see each word in action in this lesson. <a href="#/glossary">See every word in the glossary</a></p><dl>${it.words.map(w => `<div><dt>${esc(w.t)}</dt><dd>${esc(w.d)}</dd></div>`).join('')}</dl></details>` : ''}
       <nav id="tracker" class="tracker" aria-label="Where you are in this ${kind === 'lab' ? 'scenario' : 'lesson'}"><div class="tk-row"><span class="tk-now" id="tknow"></span><span class="tk-count" id="tkcount"></span></div><div class="tk-bar" id="tkbar"></div></nav>
       ${kind === 'lab' ? `<section class="setup"><p class="label">The setup</p><p>${esc(it.setup.scene)}</p><p style="margin:10px 0 0"><strong>Approved supports and directions in this scene</strong></p><ul>${it.setup.approved.map(a => `<li>${esc(a)}</li>`).join('')}</ul><p class="small muted" style="margin:12px 0 0">Work through every scene on your own. The partner role-play at the end is optional. Fictional story.</p></section>` : ''}
       <div class="reading">${it.blocks.map(b => renderBlock(b, ctx)).join('')}</div>
