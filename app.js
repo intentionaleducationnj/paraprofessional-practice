@@ -338,7 +338,7 @@
           <a class="dcard" href="#/assessment"><span class="dg-chip" style="background:var(--check)">CHECK</span><b>Your final knowledge check</b><span>24 questions. Pass with 20 correct answers. It opens after the lessons and scenarios.</span><span class="dlink">${me.completion ? 'View your certificate' : allDone ? 'Start knowledge check' : 'View completion requirements'}</span></a>
           <a class="dcard" href="#/welcome"><span class="dg-chip" style="background:var(--read)">READ</span><b>A note from Jaci</b><span>I started my career as a paraprofessional. I made this course because your work deserves preparation, support, and respect.</span><span class="dlink">Read the letter</span></a>
         </div>
-        <div class="row" style="margin-top:28px"><button class="btn quiet sm" id="exportbtn">Download my work</button><a class="btn quiet sm" href="#/support">Get help</a></div>
+        <div class="row" style="margin-top:28px"><a class="btn quiet sm" href="#/mywork">See and print my work</a><a class="btn quiet sm" href="#/support">Get help</a></div>
         <p class="small muted" style="margin-top:18px">Take the course at your pace. You can finish a lesson, take a break, and come back when you are ready. Each scenario includes an optional partner activity if you have someone to practice with.</p>
       </section>`;
     },
@@ -420,7 +420,7 @@
   }
 
   function reqList(reqs) {
-    const say = l => { const m = /^(Decision|Sort completed|Written practice saved|Tool started): (.+)$/.exec(l); if (!m) return l; return ({ 'Decision': 'Answer the decision', 'Sort completed': 'Complete the sort', 'Written practice saved': 'Save your response for', 'Tool started': 'Add an idea to' })[m[1]] + ` “${m[2]}”`; };
+    const say = l => { if (l === 'Knowledge check answered correctly') return 'Answer “Show what you learned” correctly'; const m = /^(Decision|Sort completed|Written practice saved|Tool started): (.+)$/.exec(l); if (!m) return l; return ({ 'Decision': 'Answer the decision', 'Sort completed': 'Complete the sort', 'Written practice saved': 'Save your response for', 'Tool started': 'Add an idea to' })[m[1]] + ` “${m[2]}”`; };
     return `<ul class="reqs">${reqs.map(r => `<li class="${r.met ? 'met' : 'unmet'}"><span class="reqpill">${r.met ? 'Done' : 'To do'}</span> <a href="#" data-jump="${esc(r.id)}">${esc(say(r.label))}</a></li>`).join('')}</ul>`;
   }
 
@@ -604,11 +604,32 @@
     const paint = () => { app.innerHTML = view.orientation(choice); const o = CONFIG.course.orientation.options.find(x => x.id === choice); document.getElementById('orient-tools').innerHTML = o ? `<div class="surface" style="margin-top:18px"><p class="label">Tools you will build first</p><ul class="bullets" style="margin:0">${o.tools.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''; app.querySelectorAll('.opt').forEach(b => b.onclick = async () => { choice = b.dataset.choice; paint(); try { await api('profile', { method: 'POST', body: { orientation_choice: choice } }); me.profile = { ...(me.profile || {}), orientation_choice: choice }; } catch { /* ignore */ } }); };
     paint();
   });
+  route(/^\/mywork$/, async () => {
+    await loadMe(); if (!me) { app.innerHTML = view.signin(); wire.signin(); return; } if (!me.entitled) { app.innerHTML = view.noAccess(); wire.noAccess(); return; }
+    app.innerHTML = '<section class="reading fade"><p class="eyebrow">My work</p><h1>Gathering your work</h1><p class="muted">One moment.</p></section>';
+    const c = CONFIG.course; const items = [...c.lessons.map(x => ['lesson', x]), ...c.labs.map(x => ['lab', x])];
+    const parts = [];
+    for (const [kind, x] of items) {
+      let d; try { d = await api(`content/${encodeURIComponent(x.key)}`); } catch (_) { continue; }
+      const r = d.responses || {}; const rows = [];
+      for (const b of (d.item.blocks || [])) {
+        if (b.type === 'written' && (r[b.id] || '').trim()) rows.push(`<h3>${esc(b.heading)}</h3><p class="mw-a">${esc(r[b.id])}</p>`);
+        if (b.type === 'tool') { const f = (b.fields || []).filter(f => (r[`${b.id}.${f.id}`] || '').trim()); if (f.length) rows.push(`<h3>${esc(b.heading)}</h3>${f.map(f => `<p class="mw-l">${esc(f.label)}</p><p class="mw-a">${esc(r[`${b.id}.${f.id}`])}</p>`).join('')}`); }
+      }
+      if (rows.length) parts.push(`<section class="mw-item"><p class="eyebrow">${kind === 'lesson' ? `Lesson ${x.number}` : `Scenario ${esc(x.letter)}`}</p><h2>${esc(x.title)}</h2>${rows.join('')}</section>`);
+    }
+    app.innerHTML = `<article class="reading fade mywork"><p class="crumb"><a href="#/home">Course home</a> › My work</p><h1>My work</h1>
+      <p>Everything you have written and saved in the course, in one place. Print it, or save it as a PDF from your browser’s print window.</p>
+      <div class="row noprint"><button class="btn sm" type="button" onclick="window.print()">Print my work</button><button class="btn quiet sm" type="button" id="exportbtn">Download a data copy</button></div>
+      ${parts.length ? parts.join('') : '<p class="muted">Nothing saved yet. Your written practice and tools will appear here as you save them.</p>'}</article>`;
+    document.getElementById('exportbtn').onclick = async () => { try { const d = await api('export'); const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'paraprofessional-practice-my-work.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (e) { alert(`Could not download: ${e.message}`); } };
+  });
   route(/^\/how$/, async () => { await loadMe(); app.innerHTML = view.how(); });
   route(/^\/home$/, async () => {
     await loadMe(true); if (!me) { app.innerHTML = view.signin(); wire.signin(); return; } if (!me.entitled) { app.innerHTML = view.noAccess(); wire.noAccess(); return; }
     const status = {}; (me.progress || []).forEach(p => status[p.item_key] = p.status);
     app.innerHTML = view.home(me, status);
+    document.querySelectorAll('dialog.note-pop').forEach(d => d.remove());
     if (!store.get('pp.noteSeen')) {
       const f = CONFIG.course.founderLetter, first = !(me.progress || []).length;
       const dlg = document.createElement('dialog'); dlg.className = 'note-pop'; dlg.setAttribute('aria-labelledby', 'note-h');
@@ -616,10 +637,10 @@
       document.body.appendChild(dlg);
       const done = () => { store.set('pp.noteSeen', true); if (dlg.open) dlg.close(); dlg.remove(); };
       dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', done));
-      dlg.addEventListener('cancel', done);
+      dlg.addEventListener('cancel', done); window.addEventListener('hashchange', done, { once: true });
       if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); const hh = dlg.querySelector('#note-h'); hh.setAttribute('tabindex', '-1'); hh.focus({ preventScroll: true }); dlg.scrollTop = 0;
     }
-    document.getElementById('exportbtn').onclick = async () => { try { const d = await api('export'); const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'paraprofessional-practice-my-work.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (e) { alert(`Could not export: ${e.message}`); } };
+    const xb = document.getElementById('exportbtn'); if (xb) xb.onclick = async () => { try { const d = await api('export'); const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'paraprofessional-practice-my-work.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } catch (e) { alert(`Could not export: ${e.message}`); } };
   });
   route(/^\/lesson\/(lesson-\d{1,2})$/, key => itemPage('lesson', key));
   route(/^\/lab\/(lab-[a-f])$/, key => itemPage('lab', key));
