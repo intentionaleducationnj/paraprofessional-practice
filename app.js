@@ -410,7 +410,7 @@
       }
       case 'tool':
         return `<section class="block interact tool-fields" data-block="${esc(b.id)}" data-kind="tool">
-          <h3>${esc(b.heading)}</h3>${b.why ? `<p class="frame">${esc(b.why)}</p>` : ''}<p>${esc(b.description)}${ctx.wb ? ` It is on page ${ctx.wb.tool} of your workbook, and the blank PDF is in My tools.` : ''}</p><p class="small muted">Practice it here with fictional details. What you type saves to your account. When you are ready to use it at school, print a blank copy from My tools.</p>
+          <h3>${esc(b.heading)}</h3>${b.why ? `<p class="frame">${esc(b.why)}</p>` : ''}<p>${esc(b.description)}${ctx.wb ? ` It is on page ${ctx.wb.tool} of your workbook, and the blank PDF is in My tools.` : ''}</p><p class="small muted">Practice it here with fictional details. What you type saves to your account.</p>
           ${b.fields.map(f => `<div class="field"><label for="t-${esc(b.id)}-${esc(f.id)}">${esc(f.label)}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</label><textarea id="t-${esc(b.id)}-${esc(f.id)}" data-save="${esc(b.id)}.${esc(f.id)}" rows="2">${esc(responses[`${b.id}.${f.id}`] || '')}</textarea></div>`).join('')}
           <p class="privacy">${esc(CONFIG.course.privacyNote)}</p>
           <div class="row"><button class="btn secondary sm" data-savenow>Save tool</button><a class="btn quiet sm" href="#/tools">Open My tools to print</a></div>
