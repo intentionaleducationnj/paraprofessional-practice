@@ -314,7 +314,7 @@ html { font-optical-sizing: auto; }
 .dash-title { margin: 0; font-weight: 700; }
 .dash-goal { margin: 2px 0 0; font-size: .92rem; color: #55554F; line-height: 1.45; }
 .dash-act { flex: none; display: flex; align-items: center; gap: 10px; }
-.dash-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 40px; }
+.dash-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 40px; }
 .dcard { display: flex; flex-direction: column; gap: 8px; background: #fff; border-radius: 16px; padding: 20px; text-decoration: none; color: #111; }
 .dcard:hover { outline: 2px solid #111; }
 .dcard .dg-chip { align-self: flex-start; }
@@ -505,3 +505,12 @@ section.block, #donebox, details.rp-wrap { scroll-margin-top: 130px; }
 .wonder ul { margin: 0; padding-left: 20px; } .wonder li { margin: 6px 0; }
 .after { margin-top: 14px; }
 .example .wonder { background: var(--paper); margin-top: 18px; }
+
+/* ---------- 2026-11-28: glossary ---------- */
+.glossary dl { margin: 6px 0 0; }
+@media (min-width: 900px) { .glossary dl { columns: 2; column-gap: 40px; } }
+.glossary dl > div { break-inside: avoid; padding: 0 0 16px; }
+.glossary dt { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; margin: 0 0 4px; }
+.glossary dd { margin: 0; color: #33332F; line-height: 1.5; }
+.wb-all { margin: 0 0 12px; font-size: .95rem; } .wb-all a { color: #111; font-weight: 600; }
+.interact[data-kind=tool] { padding-top: 22px; }
