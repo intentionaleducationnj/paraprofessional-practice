@@ -208,7 +208,7 @@
     },
     purpose() {
       return `<section class="purpose"><h2>Before you begin</h2>
-        <p>This course is here to give you clarity about your role and how your team works together. Here is what to expect.</p>
+        <p>Here is what to expect before you start.</p>
         <ul class="bullets">
           <li><strong>Your time.</strong> The course takes at least 6 hours, and it may take more. Take the time you need to read, practice, and reflect. You can stop at any point. Your work saves as you go, and the course opens where you left off. You can complete it during professional development time, or during time your school or district provides.</li>
           <li><strong>Your certificate.</strong> It shows your course hours and your knowledge check score. Use your time well, and review your work before you submit the knowledge check.</li>
@@ -557,7 +557,7 @@
           try {
             const r = await api('sort', { method: 'POST', body: { item: key, block: sec.dataset.block, placements } });
             r.results.forEach(res => { const el = sec.querySelector(`[data-res="${res.id}"]`); el.className = `res ${res.correct ? 'ok' : 'no'}`; el.textContent = `${res.correct ? 'Correct.' : 'Not quite.'} ${res.explain}`; });
-            sec.querySelector('.fb').innerHTML = r.solved ? `<div class="feedback ok"><div class="fb-label">All sorted correctly</div><p>Read the explanations above once more. They are the point.</p></div>` : `<div class="feedback no"><div class="fb-label">Some items need another look</div><p>Read the explanation under each item, adjust, and check again.</p></div>`;
+            sec.querySelector('.fb').innerHTML = r.solved ? `<div class="feedback ok"><div class="fb-label">All sorted correctly</div><p>Read the explanations above once more before you move on.</p></div>` : `<div class="feedback no"><div class="fb-label">Some items need another look</div><p>Read the explanation under each item, adjust, and check again.</p></div>`;
             refreshReqs();
           } catch (e) { sec.querySelector('.fb').innerHTML = `<div class="notice err">Could not check (${esc(e.message)}).</div>`; }
         };
