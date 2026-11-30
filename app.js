@@ -244,7 +244,7 @@
     noAccess() {
       return h`<section class="reading center fade" style="max-width:640px">
         <p class="eyebrow">Signed in as ${me?.email || ''}</p><h1>This email does not have course access yet</h1>
-        <p>Course access is tied to the email address used at checkout. If you purchased in the last few minutes, wait two minutes while we confirm the purchase, then choose Check again.</p>
+        <p>Course access is tied to the email address used at checkout. If you purchased in the last few minutes, wait 2 minutes while we confirm the purchase, then choose Check again.</p>
         <div class="surface stack">
           <p style="margin:0"><strong>Purchased with a different email?</strong> Email <a href="mailto:${CONFIG.course.support.email}?subject=${encodeURIComponent('Paraprofessional Practice access: different email')}">${CONFIG.course.support.email}</a> from the address you used at checkout, and include the email you would like to use. We verify the order in Payhip before making a change.</p>
           <p style="margin:0"><strong>Not purchased yet?</strong> The course is sold through Payhip. Access begins after checkout.</p>
