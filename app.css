@@ -519,3 +519,5 @@ section.block, #donebox, details.rp-wrap { scroll-margin-top: 130px; }
 .mywork .mw-item h2 { margin: 2px 0 8px } .mywork h3 { font-size: 1rem; margin: 14px 0 4px }
 .mywork .mw-l { font-weight: 700; font-size: .9rem; margin: 10px 0 2px; color: #444 } .mywork .mw-a { white-space: pre-wrap; margin: 0 0 6px }
 @media print { .noprint, header, nav, footer, .tracker { display: none !important } .mywork .mw-item { break-inside: avoid; border: 1px solid #ddd } }
+.guide .block h2 { margin-top: 0 }
+.guide .example { background: var(--paper, #F7F5EF) }
