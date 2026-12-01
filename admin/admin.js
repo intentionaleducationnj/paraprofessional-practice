@@ -25,7 +25,7 @@
   function signOut(msg) { session = null; data = null; sessionStorage.removeItem(KEY); signinView(msg); }
   function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 
-  function signinView(msg) {
+  function signinView(msg, pre) {
     nav.innerHTML = '';
     app.innerHTML = `<article class="reading"><p class="eyebrow">Paraprofessional Practice</p><h1>School administrator page</h1>
       <p class="lede">Add your staff, see who has finished, and send a new course key when someone needs one.</p>
@@ -39,6 +39,7 @@
       </form>
       <p class="small muted">Taking the course yourself? <a href="./">Go to the course sign-in</a>.</p></article>`;
     const err = document.getElementById('err');
+    if (pre) { document.getElementById('em').value = pre.email; document.getElementById('ky').value = pre.key; }
     document.getElementById('f').addEventListener('submit', async ev => {
       ev.preventDefault(); err.hidden = true;
       try {
@@ -186,5 +187,13 @@
     await load(); afterRender();
   }
 
-  if (session) load().catch(() => signinView()); else signinView();
+  // The welcome email links here with the email and key after the #, so they never reach a server. Fill them in, then clear the address bar.
+  const m = location.hash.match(/^#\/start\/([A-Za-z0-9_-]+)$/);
+  let pre = null;
+  if (m) {
+    try { const t = decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))).split('\n'); if (t.length === 2) pre = { email: t[0], key: t[1] }; } catch (_) { /* bad link */ }
+    history.replaceState(null, '', location.pathname);
+  }
+  if (pre) { session = null; sessionStorage.removeItem(KEY); signinView('Your email and administrator key are filled in. Select Sign in.', pre); }
+  else if (session) load().catch(() => signinView()); else signinView();
 })();
