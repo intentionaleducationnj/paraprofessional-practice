@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School administrator page | Paraprofessional Practice</title>
+<meta name="robots" content="noindex">
+<meta name="api-base" content="https://buenxfjjdecauhespzqa.supabase.co/functions/v1/course">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+<style>
+.adm h1 { margin-bottom: 6px } .adm h2 { margin-top: 0 }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0 }
+.stat { border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; background: var(--surface) }
+.stat b { display: block; font-size: 1.7rem; line-height: 1.1 } .stat span { font-size: .9rem; color: var(--ink-2) }
+.tablewrap { overflow-x: auto } table.ros { width: 100%; border-collapse: collapse; font-size: .95rem }
+table.ros th { text-align: left; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; padding: 10px 10px; border-bottom: 2px solid var(--ink) }
+table.ros td { padding: 10px 10px; border-bottom: 1px solid var(--rule); vertical-align: top }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: .82rem; font-weight: 700; border: 1.5px solid var(--ink); white-space: nowrap }
+.pill.passed { background: var(--ink); color: var(--surface) } .pill.not_started { border-color: var(--rule); color: var(--ink-2) }
+.linkbtn { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; font-size: .92rem }
+.keys { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .95rem }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center } textarea { width: 100%; min-height: 110px; font: inherit; padding: 10px; border: 1.5px solid var(--rule); border-radius: 8px }
+.topbar #nav { display: flex !important; align-items: center } @media (max-width: 600px) { .topbar #nav .small { display: none } }
+.tour-card { position: fixed; right: 20px; bottom: 20px; width: min(380px, calc(100vw - 40px)); background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius); padding: 16px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 50 }
+.tour-card h3 { margin: 2px 0 6px } .tour-card p { margin: 0 0 10px }
+.tour-on { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: var(--radius) }
+ol.gs { padding-left: 1.3em; margin: 0 } ol.gs li { margin-bottom: 8px; display: list-item }
+select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--rule) }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="wordmark" href="../" aria-label="Intentional Education, Paraprofessional Practice"><strong>Intentional Education</strong><span class="long">School administrator page</span></a>
+  <nav id="nav" aria-label="Administrator"></nav>
+</header>
+<main id="main" class="wrap adm" tabindex="-1">
+  <noscript><p class="notice warn">This page needs JavaScript to run. Please enable it and reload.</p></noscript>
+  <div id="app" aria-live="polite"><p class="muted">Loading…</p></div>
+</main>
+<script src="./admin.js" defer></script>
+</body>
+</html>
