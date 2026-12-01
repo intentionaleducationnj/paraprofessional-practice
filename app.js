@@ -234,7 +234,7 @@
         <p>Use the email you used at checkout and the course key from your purchase. No password to create or remember.</p>
         <form id="emailform" class="surface stack" novalidate>
           <div class="field"><label for="email">Purchase email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required value="${pendingEmail}"></div>
-          <div class="field"><label for="key">Course key<span class="hint">Your Payhip receipt email and your Payhip purchase page both show it. School and district learners: use the key that came with your enrollment.</span></label><input id="key" name="key" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
+          <div class="field"><label for="key">Course key<span class="hint">Your Payhip receipt email and your Payhip purchase page both show it. School and district learners: your enrollment email has the key and a Start my course button.</span></label><input id="key" name="key" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
           <div class="row"><button class="btn" type="submit">Sign in</button></div>
           <p id="emailerr" class="notice err" hidden></p>
         </form>
@@ -277,7 +277,7 @@
         <p class="eyebrow">Take the tour</p><h1>How the course works</h1>
         <p class="lede">Plan at least 30 minutes for each lesson and 20 minutes for each scenario. Your progress saves, so you can stop and pick up where you left off.</p>${raw(view.purpose())}<h2>How to move through the course</h2>
         <ol class="steps">
-          <li><div><strong>Get ready in 10 minutes.</strong> Find a quiet space. Your Payhip download includes the Course Workbook, a PDF with a page for every lesson, tool, and scenario. Print it, or download it to a computer or iPad and write on it. Keep it next to you as you go, and write your start date on Your course map.</div></li><li><div><strong>Write and reflect in your workbook.</strong> Each lesson page has space for notes and takeaways, and each tool has a My notes column. The last pages hold your reflection. Your school or district may choose to collect your workbook as a record of your learning.</div></li>
+          <li><div><strong>Get ready in 10 minutes.</strong> Find a quiet space. Download your Course Workbook from My tools. It is a PDF with a page for every lesson, tool, and scenario, made for you with your name on each page. Print it, or download it to a computer or iPad and write on it. Keep it next to you as you go, and write your start date on Your course map.</div></li><li><div><strong>Write and reflect in your workbook.</strong> Each lesson page has space for notes and takeaways, and each tool has a My notes column. The last pages hold your reflection. Your school or district may choose to collect your workbook as a record of your learning.</div></li>
           <li><div><strong>Start with Lesson 1.</strong> Work through the 11 lessons and 6 practice scenarios in order. Each lesson opens with a classroom moment and teaches 1 skill you can use the same day. You study an example, make decisions, respond and discover a solution, and fill in a printable tool for your classroom. Each scenario is a classroom story with several decisions. You can return to any lesson you finished.</div></li>
           <li><div><strong>Learn from each answer.</strong> After you make a choice, you see why it works or what to try instead. Nothing is scored here, and you can practice again. To finish a lesson, get each decision right at least 1 time, save your response, and add at least 1 idea to the lesson tool.</div></li>
           <li><div><strong>Your work saves as you go.</strong> Check the save message at the top of each lesson. If it says Not saved, your connection dropped. Select Retry. Sign in on your phone or computer with the same email to pick up where you left off.</div></li>
@@ -489,7 +489,7 @@
     const li = a => `<ul class="bullets">${a.map(i => `<li>${i}</li>`).join('')}</ul>`;
     return `<article class="reading fade guide"><p class="eyebrow">For school and district leaders</p><h1>Paraprofessional Practice for your team</h1>
       <p class="lede">Self-paced professional learning for paraprofessionals, written by a former paraprofessional, special education teacher, and assistant principal of special education in New Jersey.</p>
-      <section class="block"><h2>What each staff member gets</h2>${li(['11 lessons and 6 classroom scenarios, with a decision, written practice, and a printable tool in each.', 'At least 6 hours of learning, tracked by the course.', 'A 24-question knowledge check. Staff pass with 20 correct, and correct answers stay hidden until they pass or reach their 3rd attempt.', 'A 40-page workbook, with a first-month checklist and Who to ask table on page 39 and a My school’s rules page on page 40, plus 13 printable tools and a 1-page SPRINT agenda for team meetings.', 'A glossary of 37 special education terms and a first-month guide for new hires.', 'A certificate that shows course hours, the knowledge check score, and a verification code.'])}</section>
+      <section class="block"><h2>What each staff member gets</h2>${li(['11 lessons and 6 classroom scenarios, with a decision, written practice, and a printable tool in each.', 'At least 6 hours of learning, tracked by the course.', 'A 24-question knowledge check. Staff pass with 20 correct, and correct answers stay hidden until they pass or reach their 3rd attempt.', 'A 40-page workbook, downloaded inside the course with the staff member’s name on every page, with a first-month checklist and Who to ask table on page 39 and a My school’s rules page on page 40, plus 13 printable tools and a 1-page SPRINT agenda for team meetings.', 'A glossary of 37 special education terms and a first-month guide for new hires.', 'A certificate that shows course hours, the knowledge check score, and a verification code.'])}</section>
       <section class="block"><h2>What your staff practice</h2>${li(['Following IEP accommodations, BIPs, and health plans as written, and asking before changing anything.', 'Giving the least help that works, protecting wait time, and recording the prompt they used.', 'Writing factual notes and data your teachers and IEP teams can use.', 'Raising a concern with a teacher through a set routine, away from scholars.', 'Sending family questions to the authorized person, and keeping phones away while supervising.', 'Knowing their limits on medication, physical intervention, and plan changes, and when to call for help.'])}
         <p>For your teachers and IEP teams, that means fewer guesses, cleaner data, and fewer conversations that start with “I didn’t know.”</p></section>
       <section class="block"><h2>Built on New Jersey rules</h2><p>Definitions follow N.J.A.C. 6A:14 and federal law, including IDEA, Section 504, and FERPA. The workbook includes a reference to the New Jersey Professional Standards for Teachers. The course is supplemental professional learning. It is not approved by the New Jersey Department of Education, and it is not a license, state certification, or continuing education credit.</p></section>
@@ -625,6 +625,17 @@
 
   // ---------- routes ----------
   route(/^\/$/, async () => { await loadMe(); if (me?.entitled) { go('#/home'); return; } app.innerHTML = view.landing(); });
+  // A school enrollment email opens #/start/<email and key>. Fill the form, then drop the key from the address bar and history.
+  route(/^\/start\/([A-Za-z0-9_-]+)$/, async code => {
+    let email = '', key = '';
+    try { const t = decodeURIComponent(escape(atob(code.replace(/-/g, '+').replace(/_/g, '/')))); [email, key] = t.split('\n'); } catch (_) { /* bad link */ }
+    history.replaceState(null, '', '#/signin');
+    await loadMe(); if (me && me.email === (email || '').toLowerCase()) { go(me.entitled ? '#/home' : '#/noaccess'); return; }
+    app.innerHTML = view.signin(email && key ? '' : 'That link is incomplete. Enter your email and the course key from your enrollment email.');
+    const f = document.getElementById('emailform');
+    if (f && email && key) { f.email.value = email; f.key.value = key; const n = document.createElement('p'); n.className = 'notice'; n.textContent = 'Your email and course key are filled in. Select Sign in to start.'; f.prepend(n); }
+    wire.signin();
+  });
   route(/^\/signin$/, async () => { await loadMe(); if (me) { go(me.entitled ? '#/home' : '#/noaccess'); return; } app.innerHTML = view.signin(); wire.signin(); });
   route(/^\/noaccess$/, async () => { await loadMe(true); if (!me) { go('#/signin'); return; } if (me.entitled) { go('#/home'); return; } app.innerHTML = view.noAccess(); wire.noAccess(); });
   route(/^\/welcome$/, async () => { await loadMe(); if (!me?.entitled) { go(me ? '#/noaccess' : '#/signin'); return; } store.set('pp.seenWelcome', true); app.innerHTML = view.welcome(); });
@@ -725,6 +736,7 @@
     const d = await api('tools');
     app.innerHTML = `<section class="fade"><p class="eyebrow">My tools</p><h1>Your printable tools</h1>
       <p class="lede reading">These are the tools to use in your class with your scholars and colleagues. Open a tool to add your ideas. Each one opens as a blank PDF template you can print for your team, and you can print a copy with your own answers. Your work saves to your account.</p>
+      <div class="sp-card"><div><p class="label">Your workbook</p><h2>Paraprofessional Practice Course Workbook</h2><p>40 pages, with a notes page for every lesson and scenario and every tool. Your copy prints your name on each page, so it is yours alone. Print it, or write on it on a computer or iPad.</p></div><button class="btn" type="button" id="getworkbook">Download my workbook</button></div>
       <div class="sp-card"><div><p class="label">Team agenda</p><h2>The 10-minute SPRINT agenda</h2><p>A 1-page agenda for your team’s sprint, with space for notes, action steps, and reflection. Print it and keep it where your team meets.</p></div><a class="btn" href="./tools/sprint-agenda.pdf" target="_blank" rel="noopener">Download the SPRINT agenda</a></div>
       <p class="privacy reading">In this course, practice with fictional initials and details. On paper at school, use scholar initials only, and keep real records in your school’s approved systems.</p>
       <div class="row" style="margin:10px 0 28px"><span id="savestatus" class="status"><span class="dot" aria-hidden="true"></span><span>Edits save to your account</span></span></div>
@@ -743,6 +755,19 @@
       style.textContent = `@media print { .toolcard:not(#tool-${id}) , .lede, .privacy, h1, .eyebrow { display:none !important } ${blank ? `#tool-${id} textarea{display:none !important} #tool-${id} .print-lines{display:block !important;height:60px}` : `#tool-${id} .print-lines{display:none !important}`} }`;
       document.head.appendChild(style); card.setAttribute('data-print', blank ? 'blank' : 'filled');
       window.print(); setTimeout(() => style.remove(), 1000);
+    };
+    const wb = document.getElementById('getworkbook');
+    if (wb) wb.onclick = async () => {
+      wb.disabled = true; const label = wb.textContent; wb.textContent = 'Preparing your copy…';
+      try {
+        if (!(await ensureFresh())) throw new Error('sign_in');
+        const r = await fetch(`${BASE}/api/workbook`, { headers: { authorization: `Bearer ${session.access_token}` } });
+        if (!r.ok) throw new Error(String(r.status));
+        const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'Paraprofessional_Practice_Course_Workbook.pdf';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        wb.textContent = 'Downloaded. Download again';
+      } catch (_) { wb.textContent = label; { const n = document.createElement('p'); n.className = 'notice err'; n.textContent = 'The workbook did not download. Check your connection and try again, or email info@intentionaleducation.us.'; wb.insertAdjacentElement('afterend', n); } }
+      wb.disabled = false;
     };
     app.querySelectorAll('[data-printfilled]').forEach(b => b.onclick = () => printOne(b.dataset.printfilled, false));
     app.querySelectorAll('[data-printblank]').forEach(b => b.onclick = () => printOne(b.dataset.printblank, true));
