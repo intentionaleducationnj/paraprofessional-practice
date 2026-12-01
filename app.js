@@ -670,6 +670,7 @@
     await loadMe(true); if (!me) { app.innerHTML = view.signin(); wire.signin(); return; } if (!me.entitled) { app.innerHTML = view.noAccess(); wire.noAccess(); return; }
     const status = {}; (me.progress || []).forEach(p => status[p.item_key] = p.status);
     app.innerHTML = view.home(me, status);
+    aboutMe();
     document.querySelectorAll('dialog.note-pop').forEach(d => d.remove());
     if (!store.get('pp.noteSeen')) {
       const f = CONFIG.course.founderLetter, first = !(me.progress || []).length;
@@ -784,7 +785,7 @@
       return;
     }
     const prior = st.attempts.filter(a => a.submitted_at);
-    const cname = (me.profile?.display_name || '').trim(); let cschool = ''; try { cschool = ((await api('responses/lesson-11')).responses?.certificate_school || '').trim(); } catch (_) { /* first visit */ }
+    const cname = (me.profile?.display_name || me.enrollment?.name || '').trim(); let cschool = '', cplace = ''; try { const rr = (await api('responses/lesson-11')).responses || {}; cschool = (rr.certificate_school || me.enrollment?.school || '').trim(); cplace = (rr.placement || '').trim(); } catch (_) { /* first visit */ }
     app.innerHTML = `<section class="reading center fade" style="max-width:720px"><p class="eyebrow">Knowledge check</p><h1>Your knowledge check</h1>
       <p>${st.total} questions, each built on a classroom situation from the lessons and scenarios. You pass with <strong>${st.passMark} of ${st.total}</strong>. Your score prints on your certificate, so review your workbook first and take your time. There is no timer.</p>
       <p>If you do not pass, you see your score and the lessons to revisit, and you can try again with a reshuffled set. The correct answers and explanations appear after you pass, or after your 3rd attempt.</p>
@@ -792,13 +793,14 @@
       <form id="certinfo" class="surface stack" style="text-align:left;margin-top:20px"><h2 style="margin:0">Your certificate details</h2><p class="muted" style="margin:0">Please write these the way you want them printed on your certificate.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"><div class="field"><label for="cfn">First name</label><input id="cfn" type="text" maxlength="40" value="${esc(cname.split(/\s+/)[0] || '')}" autocomplete="given-name" required></div><div class="field"><label for="cln">Last name</label><input id="cln" type="text" maxlength="40" value="${esc(cname.split(/\s+/).slice(1).join(' '))}" autocomplete="family-name" required></div></div>
       <div class="field"><label for="csch">School</label><input id="csch" type="text" maxlength="80" value="${esc(cschool)}" autocomplete="organization" required><span class="hint">The school where you work. If you are not at a school yet, write your district or "Independent learner".</span></div>
+      <div class="field"><label for="cpl">Grade level or placement</label><input id="cpl" type="text" maxlength="80" value="${esc(cplace)}" required><span class="hint">For example: Grade 2, K to 2 self-contained, resource room, or 1:1 support. Not placed yet? Write "Not placed yet".</span></div>
       <p class="notice err" id="cerr" hidden></p>
       <p style="margin:0"><button class="btn" id="start" type="submit">${st.open ? 'Continue the knowledge check' : prior.length ? 'Start a new attempt' : 'Start the knowledge check'}</button></p></form></section>`;
     document.getElementById('certinfo').onsubmit = async ev => {
-      ev.preventDefault(); const one = id => document.getElementById(id).value.trim().replace(/\s+/g, ' '); const fn = one('cfn'), ln = one('cln'), sch = one('csch'); const cerr = document.getElementById('cerr');
-      if (!fn || !ln || !sch) { cerr.textContent = 'Enter your first name, last name, and school. They print on your certificate.'; cerr.hidden = false; return; }
+      ev.preventDefault(); const one = id => document.getElementById(id).value.trim().replace(/\s+/g, ' '); const fn = one('cfn'), ln = one('cln'), sch = one('csch'), pl = one('cpl'); const cerr = document.getElementById('cerr');
+      if (!fn || !ln || !sch || !pl) { cerr.textContent = 'Enter your first name, last name, school, and grade level or placement.'; cerr.hidden = false; return; }
       cerr.hidden = true;
-      try { if (`${fn} ${ln}` !== cname) await api('profile', { method: 'POST', body: { display_name: `${fn} ${ln}` } }); if (sch !== cschool) await api('responses', { method: 'POST', body: { item: 'lesson-11', fields: { certificate_school: sch } } }); }
+      try { if (`${fn} ${ln}` !== cname) await api('profile', { method: 'POST', body: { display_name: `${fn} ${ln}` } }); if (sch !== cschool || pl !== cplace) await api('responses', { method: 'POST', body: { item: 'lesson-11', fields: { certificate_school: sch, placement: pl } } }); }
       catch (x) { cerr.textContent = 'We could not save your certificate details. Check your connection and try again.'; cerr.hidden = false; return; }
       const a = await api('assessment/start', { method: 'POST' });
       app.innerHTML = `<section class="fade"><p class="eyebrow">Knowledge check: attempt ${a.attempt_no}</p><h1>Choose the strongest response for each scenario</h1><p class="muted">${a.total} questions. Pass mark ${a.passMark}. Your answers are not saved until you submit.</p>
@@ -821,6 +823,32 @@
           ${r.passed ? `<div class="notice ok">All 11 lessons, 6 scenarios, and the knowledge check are complete. ${r.needsName ? 'Add the name for your certificate on the next screen.' : 'Your Intentional Paraprofessional certificate is ready.'}</div><p style="margin-top:18px"><a class="btn" href="#/certificate">Continue to your certificate</a></p>` : `<div class="notice warn">${showAnswers ? 'Read each explanation below, revisit the lessons listed, and try again when you are ready.' : `You are close. Revisit the lessons below, then try again with a reshuffled set. The correct answers appear after you pass, or after your 3rd attempt. This was attempt ${a.attempt_no}.`}</div><p style="margin-top:18px"><a class="btn secondary" href="#/assessment">Back to the knowledge check</a></p>`}
           ${showAnswers ? `<h2>Review</h2><div class="reading">${r.review.map(x => { const q = byId[x.id]; const opt = id => (q.options.find(o => o.id === id) || {}).text || ''; return `<div class="q"><p style="margin:0 0 8px"><span class="qn">${x.n}.</span> <span class="maps">${esc(x.maps)}</span><br>${esc(q.stem)}</p><div class="feedback ${x.correct ? 'ok' : 'no'}"><div class="fb-label">${x.correct ? 'Correct' : 'Not correct'}</div><p><strong>You chose:</strong> ${esc(opt(x.chosen))}</p><p style="margin-top:6px">${esc(x.explain || '')}</p>${x.correct ? '' : `<p style="margin-top:10px"><strong>Strongest response:</strong> ${esc(opt(x.key))}</p><p style="margin-top:6px">${esc(x.keyExplain)}</p>`}</div></div>`; }).join('')}</div>` : `<h2>Lessons to revisit</h2><ul class="bullets">${Object.entries(r.review.filter(x => !x.correct).reduce((m, x) => { m[x.maps] = (m[x.maps] || 0) + 1; return m; }, {})).map(([k, v]) => `<li><strong>${esc(k)}</strong>, ${v} question${v > 1 ? 's' : ''} to review</li>`).join('')}</ul>`}</section>`;
       };
+    };
+  }
+
+  // About you: name, school, and grade level or placement. Asked once on course home, prefilled from the school's enrollment.
+  async function aboutMe() {
+    let r = {}; try { r = (await api('responses/lesson-11')).responses || {}; } catch (_) { return; }
+    const enr = me.enrollment || {};
+    const name = (me.profile?.display_name || enr.name || '').trim(), school = (r.certificate_school || enr.school || '').trim(), place = (r.placement || '').trim();
+    if ((me.profile?.display_name || '').trim() && (r.certificate_school || '').trim() && place) return;
+    const lede = document.querySelector('.dash .lede'); if (!lede) return;
+    const box = document.createElement('section'); box.className = 'surface stack'; box.id = 'aboutme'; box.style.margin = '18px 0';
+    box.innerHTML = `<h2 style="margin:0">About you</h2><p class="muted" style="margin:0">Your name and school print on your certificate. Your grade level or placement helps your school support you, and it shows on their roster. Your written answers stay private.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"><div class="field"><label for="am-fn">First name</label><input id="am-fn" type="text" maxlength="40" autocomplete="given-name" value="${esc(name.split(/\s+/)[0] || '')}"></div><div class="field"><label for="am-ln">Last name</label><input id="am-ln" type="text" maxlength="40" autocomplete="family-name" value="${esc(name.split(/\s+/).slice(1).join(' '))}"></div></div>
+      <div class="field"><label for="am-sch">School</label><input id="am-sch" type="text" maxlength="80" autocomplete="organization" value="${esc(school)}"><span class="hint">If you are not at a school yet, write your district or "Independent learner".</span></div>
+      <div class="field"><label for="am-pl">Grade level or placement</label><input id="am-pl" type="text" maxlength="80" value="${esc(place)}"><span class="hint">For example: Grade 2, Kindergarten inclusion, K to 2 self-contained, resource room, or 1:1 support. Not placed yet? Write "Not placed yet".</span></div>
+      <p class="notice err" id="am-err" hidden></p><p style="margin:0"><button class="btn" type="button" id="am-save">Save my details</button></p>`;
+    lede.after(box);
+    document.getElementById('am-save').onclick = async () => {
+      const v = id => document.getElementById(id).value.trim().replace(/\s+/g, ' '); const fn = v('am-fn'), ln = v('am-ln'), sch = v('am-sch'), pl = v('am-pl'); const err = document.getElementById('am-err');
+      if (!fn || !ln || !sch || !pl) { err.textContent = 'Fill in all 4 boxes.'; err.hidden = false; return; }
+      try {
+        if (`${fn} ${ln}` !== (me.profile?.display_name || '')) { await api('profile', { method: 'POST', body: { display_name: `${fn} ${ln}` } }); me.profile = { ...(me.profile || {}), display_name: `${fn} ${ln}` }; }
+        await api('responses', { method: 'POST', body: { item: 'lesson-11', fields: { certificate_school: sch, placement: pl } } });
+        box.innerHTML = `<p style="margin:0"><strong>Saved.</strong> You can change these before your knowledge check.</p>`;
+        const h1 = document.querySelector('.dash h1'); if (h1) h1.textContent = `Welcome, ${fn}`;
+      } catch (_) { err.textContent = 'We could not save. Check your connection and try again.'; err.hidden = false; }
     };
   }
 
