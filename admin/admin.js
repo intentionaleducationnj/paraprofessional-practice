@@ -194,6 +194,8 @@
     try { const t = decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))).split('\n'); if (t.length === 2) pre = { email: t[0], key: t[1] }; } catch (_) { /* bad link */ }
     history.replaceState(null, '', location.pathname);
   }
+  // A start link opened in a tab that already shows this page changes only the part after the #. Reload so it is read.
+  window.addEventListener('hashchange', () => { if (/^#\/start\//.test(location.hash)) location.reload(); });
   if (pre) { session = null; sessionStorage.removeItem(KEY); signinView('Your email and administrator key are filled in. Select Sign in.', pre); }
   else if (session) load().catch(() => signinView()); else signinView();
 })();
