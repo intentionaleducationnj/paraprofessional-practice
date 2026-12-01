@@ -238,7 +238,7 @@
           <div class="row"><button class="btn" type="submit">Sign in</button></div>
           <p id="emailerr" class="notice err" hidden></p>
         </form>
-        <p class="small muted" style="margin-top:20px">Cannot find your course key, or purchased with a different email? <a href="#/support">Visit support</a>. This device stays signed in until you sign out.</p>
+        <p class="small muted" style="margin-top:20px">Sign in with the exact email you purchased with, or the email your school enrolled. Your key works only with that email, and we cannot change it. Cannot find your key? <a href="#/support">Visit support</a>. This device stays signed in until you sign out.</p>
       </section>`;
     },
     noAccess() {
@@ -246,7 +246,7 @@
         <p class="eyebrow">Signed in as ${me?.email || ''}</p><h1>This email does not have course access yet</h1>
         <p>Course access is tied to the email address used at checkout. If you purchased in the last few minutes, wait 2 minutes while we confirm the purchase, then choose Check again.</p>
         <div class="surface stack">
-          <p style="margin:0"><strong>Purchased with a different email?</strong> Email <a href="mailto:${CONFIG.course.support.email}?subject=${encodeURIComponent('Paraprofessional Practice access: different email')}">${CONFIG.course.support.email}</a> from the address you used at checkout, and include the email you would like to use. We verify the order in Payhip before making a change.</p>
+          <p style="margin:0"><strong>Sign in with the email you purchased with.</strong> Your course key works only with the email used at checkout. We cannot change the email on a purchase, and the course is non-refundable. School and district learners: sign in with the email your school enrolled, using the Start my course email.</p>
           <p style="margin:0"><strong>Not purchased yet?</strong> The course is sold through Payhip. Access begins after checkout.</p>
         </div>
         <div class="row" style="margin-top:20px"><button class="btn secondary" id="recheck">Check again</button><button class="btn quiet" id="signout2">Sign out</button></div>
@@ -542,7 +542,7 @@
   const wire = {
     signin() {
       const f = document.getElementById('emailform'); if (!f) return;
-      const msgs = { no_match: 'That email and course key do not match a purchase. Check both, including the email you used at checkout.', access_revoked: 'This course key is no longer active. A refund turns a key off. Email support if that is not right.', too_many_attempts: 'Too many tries. Wait 15 minutes, then try again.', not_configured: 'Sign-in is being set up. Please try again in a few minutes.', bad_email: 'Enter a complete email address.', bad_key: 'Enter the full course key.' };
+      const msgs = { no_match: 'That email and course key do not match. Use the exact email you purchased with, or the email your school enrolled, and the full key.', access_revoked: 'This course key is no longer active. Email support if that is not right.', too_many_attempts: 'Too many tries. Wait 15 minutes, then try again.', not_configured: 'Sign-in is being set up. Please try again in a few minutes.', bad_email: 'Enter a complete email address.', bad_key: 'Enter the full course key.' };
       f.onsubmit = async e => {
         e.preventDefault(); const email = f.email.value.trim().toLowerCase(); const key = f.key.value.trim(); const err = document.getElementById('emailerr');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = msgs.bad_email; err.hidden = false; f.email.focus(); return; }
@@ -704,7 +704,7 @@
       <h2 style="margin-top:0">Saving and resuming</h2>
       <p>Your decisions, written practice, and tools save to your account as you work. The save status near the top of each lesson tells you when the last save happened. If it reads not saved, your connection dropped. Press Retry, or keep working and it will retry on its own. Sign in from any device with the same email and your work is there. You can also download everything you have written from Course home.</p>
       <h2>Signing in</h2>
-      <p>Sign in with the email you used at checkout and your course key. Your course key is in your Payhip receipt email and on your Payhip purchase page. School and district learners receive their key with their enrollment. Each device stays signed in until you sign out. If you purchased with a different email than the one you use, email <a href="mailto:${s}?subject=${encodeURIComponent('Paraprofessional Practice access: different email')}">${s}</a> from the purchase address and tell us which email you would like to use. We confirm the order before making a change.</p>
+      <p>Sign in with the email you used at checkout and your course key. Your course key is in your Payhip receipt email and on your Payhip purchase page. Your key works only with the email you purchased with. We cannot change the email on a purchase, and the course is non-refundable. School and district learners sign in with the email their school enrolled, using the key and Start my course button in their enrollment email. Each device stays signed in until you sign out.</p>
       <h2>Printing</h2>
       <p>Open My tools, choose a tool, and use Print filled or Print blank. Your browser’s print dialog can save a PDF. The certificate prints from the completion page.</p>
       <h2>What we save and why</h2>
