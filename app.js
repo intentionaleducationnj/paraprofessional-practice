@@ -192,11 +192,19 @@
         
         <p class="reading promise">${c.promise}</p>
 
-        <div class="grid-2">
-          <div><h2 style="margin-top:0">What you will be able to do</h2><ul class="bullets">${raw(c.outcomes.map(o => `<li>${esc(o)}</li>`).join(''))}</ul></div>
+        <div class="grid-2 overview">
+          <div><h2 style="margin-top:0">What you will be able to do</h2><ol class="outcomes">${raw(c.outcomes.map(o => `<li>${esc(o)}</li>`).join(''))}</ol></div>
           <div><h2 style="margin-top:0">Inside the course</h2>
-            <p>You work through 11 lessons built on situations you face every day, then practice in 6 classroom scenarios. In each lesson you make decisions, read why each answer works or does not, write your own response, and build a tool for your team. You leave with 13 printable tools. At the end you take a 24-question knowledge check. Pass with 20 of 24, and retake it if you need to. Then you receive your Intentional Paraprofessional certificate.</p>
-            <p class="small muted">Self-paced and online. Your work saves to your account and follows you across devices. Purchased through Payhip. Access is tied to the email used at checkout.</p>
+            <p>In each lesson you make decisions, read why each answer works or does not, write your own response, and build a tool for your team.</p>
+            <ol class="path">
+              <li><b>11 lessons</b><span>Built on situations you face every day.</span></li>
+              <li><b>6 classroom scenarios</b><span>Practice the decisions before you need them.</span></li>
+              <li><b>13 printable tools</b><span>Build them as you go and use them with your team.</span></li>
+              <li><b>Knowledge check</b><span>24 questions. Pass with 20 of 24. Retake it if you need to.</span></li>
+              <li><b>Your certificate</b><span>The Intentional Paraprofessional certificate, with your name and school.</span></li>
+            </ol>
+            <aside class="callout"><b>About 6 hours, at your own pace.</b><span>Your work saves to your account, so you can stop and pick up on any device.</span></aside>
+            <p class="fine">Purchased through Payhip. Access is tied to the email used at checkout.</p>
           </div>
         </div>
         <section class="founder-teaser"><p class="kicker">From the founder</p>${paras(c.founderLetter.paragraphs.slice(0, 2))}<p class="sig">${c.founderLetter.signature}<span>${c.founderLetter.role}</span></p><p><a class="btn quiet" href="https://payhip.com/b/KG3NZ">Try Lesson 1 free</a></p></section>
