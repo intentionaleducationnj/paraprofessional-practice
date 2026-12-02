@@ -534,3 +534,10 @@ ol.path b { font-weight: 800; } ol.path span { color: var(--ink-2); font-size: .
 .callout { background: var(--gold); border-radius: 14px; padding: 16px 20px; margin: 0 0 14px; box-shadow: 4px 4px 0 var(--ink); }
 .callout b { display: block; font-weight: 800; font-size: 1.05rem; } .callout span { font-size: .95rem; }
 .fine { font-size: .78rem; line-height: 1.5; color: #6B6B65; font-weight: 400; letter-spacing: .01em; }
+/* Sample plan documents: bold section names, one section after another */
+.plan-doc { margin-top: 14px; border-top: 2px solid var(--ink); }
+.plan-sec { padding: 16px 0 6px; border-bottom: 1px solid var(--rule); }
+.plan-sec:last-child { border-bottom: 0; }
+.plan-sec h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 800; letter-spacing: .01em; }
+.plan-sec p { margin: 0 0 10px; } .plan-sec .bullets { margin: 0 0 10px; }
+.plan-sec .tscroll { margin: 6px 0 12px; }
