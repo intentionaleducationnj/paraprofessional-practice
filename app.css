@@ -541,3 +541,36 @@ ol.path b { font-weight: 800; } ol.path span { color: var(--ink-2); font-size: .
 .plan-sec h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 800; letter-spacing: .01em; }
 .plan-sec p { margin: 0 0 10px; } .plan-sec .bullets { margin: 0 0 10px; }
 .plan-sec .tscroll { margin: 6px 0 12px; }
+
+/* Your first month: keys, week map, say/watch callouts, story scenes */
+.fm-keys { list-style: none; counter-reset: k; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.fm-keys li { counter-increment: k; background: #fff; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); padding: 16px 18px; margin: 0; }
+.fm-keys li::before { content: counter(k); display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; font-size: .85rem; align-items: center; justify-content: center; margin-bottom: 10px; }
+.fm-keys b { display: block; font-weight: 800; font-size: 1.05rem; margin-bottom: 6px; } .fm-keys span { font-size: .95rem; color: var(--ink-2); }
+.fm-weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.fm-week { background: #fff; border-radius: 14px; border-top: 8px solid var(--c); padding: 14px 16px; display: flex; flex-direction: column; }
+.fm-week .fm-wk { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 4px; color: var(--ink-2); }
+.fm-week b { font-size: 1.08rem; font-weight: 800; } .fm-week p { font-size: .92rem; margin: 8px 0 0; }
+.fm-goal { margin-top: auto !important; padding-top: 10px; border-top: 1px solid var(--rule); } .fm-goal span { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.fm-say, .fm-watch, .fm-learn { border-radius: 12px; padding: 12px 16px; margin-top: 14px; }
+.fm-say { background: var(--ink); color: #fff; } .fm-say p { margin: 0; font-size: 1.02rem; } .fm-say .fm-k { color: #fff; opacity: .75; }
+.fm-watch { background: #fff; border: 2px solid var(--ink); } .fm-watch p, .fm-learn p { margin: 0; }
+.fm-k { font-size: .72rem !important; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 4px !important; }
+.fm-story { background: var(--paper); }
+.fm-scene { padding: 18px 0 8px; border-top: 2px solid var(--ink); margin-top: 18px; }
+.fm-scene h3 { margin: 4px 0 8px; font-size: 1.2rem; font-weight: 800; }
+.fm-when { display: flex; align-items: center; gap: 10px; margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.fm-when span { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; letter-spacing: 0; }
+.fm-learn { background: #fff; border-left: 6px solid var(--ink); border-radius: 0 12px 12px 0; }
+.fm .row { gap: 10px; flex-wrap: wrap; }
+@media (max-width: 860px) { .fm-keys, .fm-weeks { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .fm-keys, .fm-weeks { grid-template-columns: 1fr; } }
+.fm-allowed { background: #fff; border: 2px solid var(--ink); border-left: 10px solid var(--ink); border-radius: 12px; padding: 14px 18px; margin: 18px 0 6px; } .fm-allowed p { margin: 0; }
+.fm-check { list-style: none; padding: 0; margin: 10px 0 0; columns: 2; column-gap: 28px; }
+.fm-check li { break-inside: avoid; position: relative; padding: 4px 0 10px 32px; margin: 0; }
+.fm-check li::before { content: ""; position: absolute; left: 0; top: 6px; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; }
+.fm-hard td:first-child { width: 42%; font-weight: 700; }
+.fm-end { background: var(--ink); color: #fff; border-radius: 14px; padding: 18px 22px; margin: 8px 0 28px; } .fm-end .fm-k { color: #fff; opacity: .75; } .fm-end ol { margin: 6px 0 0; padding-left: 22px; } .fm-end li { margin: 4px 0; font-size: 1.05rem; }
+.fm-data { margin: 12px 0; background: #fff; } .fm-data caption { text-align: left; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 0 0 6px; color: var(--ink-2); }
+@media (max-width: 640px) { .fm-check { columns: 1; } }
+.fm-data td:first-child { width: 12%; } .fm-data td:nth-child(2) { width: 30%; }
