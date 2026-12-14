@@ -1,4 +1,7 @@
 // School administrator page for Paraprofessional Practice. No course content and no learner answers reach this page.
+// This file lives on the public course site (admin/admin.js), not in the Supabase function. Prepared 2026-12-10 for the
+// school pack: a school from a Payhip purchase names itself before adding staff, sees its start and end dates, and can
+// reassign a locked license once when an employee leaves. Everything else is the file that is live today.
 (() => {
   const API = document.querySelector('meta[name="api-base"]').content.replace(/\/$/, '');
   const app = document.getElementById('app'), nav = document.getElementById('nav');
@@ -43,6 +46,7 @@
         <button class="btn" type="submit">Sign in</button>
         <p class="small"><button type="button" class="linkbtn" id="lost">Email me my administrator key</button></p>
       </form>
+      <p class="small muted">Just bought a school pack? Your administrator email arrives within a few minutes of your purchase. If it has not, enter the email you used at checkout above and select Email me my administrator key.</p>
       <p class="small muted">Taking the course yourself? <a href="./">Go to the course sign-in</a>.</p></article>`;
     const err = document.getElementById('err');
     if (pre) { document.getElementById('em').value = pre.email; document.getElementById('ky').value = pre.key; }
@@ -76,22 +80,31 @@
 
   function render() {
     const o = data.org, rows = data.roster, n = s => rows.filter(r => r.status === s).length;
+    const pending = !!o.name_pending, selfServe = o.source === 'payhip';
+    // Pack listings a school that bought online can buy more licenses from. Each link opens its Payhip page.
+    const packs = selfServe && Array.isArray(data.packs) ? data.packs.filter(p => p && /^https:\/\/payhip\.com\//.test(p.url)) : [];
+    const packLinks = packs.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${Number(p.seats)} licenses</a>`).join(', ');
     nav.innerHTML = `<span class="small muted" style="margin-right:12px">${esc(data.admin)}</span><button class="btn quiet" id="tourbtn" type="button">Take the tour</button><button class="btn quiet" id="out" type="button">Sign out</button>`;
     document.getElementById('out').addEventListener('click', () => signOut());
     document.getElementById('tourbtn').addEventListener('click', () => tour(0));
     const shown = rows.filter(r => filter === 'all' || r.status === filter);
-    app.innerHTML = `<p class="eyebrow">School administrator page</p><h1>${esc(o.name)}</h1>
-      <p class="muted">${esc(data.course)}. ${o.used} of ${o.seats} licenses in use${o.expires_at ? `. Your license runs through ${esc(day(o.expires_at))}` : ''}.</p>
-      ${o.expired ? '<p class="notice warn">Your license has ended. You can still see and download your roster. Email info@intentionaleducation.us to renew.</p>' : ''}
+    const term = o.starts_at && o.expires_at ? `Your license runs from ${esc(day(o.starts_at))} through ${esc(day(o.expires_at))}` : o.expires_at ? `Your license runs through ${esc(day(o.expires_at))}` : '';
+    app.innerHTML = `<p class="eyebrow">School administrator page</p><h1>${pending ? 'Your school' : esc(o.name)}</h1>
+      <p class="muted">${esc(data.course)}. ${o.used} of ${o.seats} licenses in use${term ? `. ${term}` : ''}.${packs.length && !o.expired && !pending ? ` Need more licenses? Buy a pack with this same email. They join this page and end on the same date: ${packLinks}.` : ''}</p>
+      ${o.expired ? `<p class="notice warn">Your license has ended. You can still see and download your roster, and every certificate your staff earned stays valid.${packs.length ? ` To start a new license, buy a school pack with this same email: ${packLinks}.` : ' Email info@intentionaleducation.us to renew.'}</p>` : ''}
       ${flash}
-      ${rows.length === 0 ? `<section class="surface stack" id="start" style="margin:16px 0"><h2>Getting started</h2><ol class="gs">
-        <li><strong>Set a finish date and a time to work.</strong> Decide the date you want staff finished, and when they can work on the course during the school day, such as a PD day, a prep period or a set hour each week. Write both on the cover sheet, so staff know when to take the course.</li>
+      ${pending && !o.expired ? `<section class="surface stack" id="namesec" style="margin:16px 0;border:2px solid var(--ink)"><h2>First, name your school</h2>
+        <p class="small">Your school's name greets your staff in their invitations and prints on their workbooks and certificates, so it comes first. Write it the way your staff and your district write it.</p>
+        <form id="namef" class="row" style="align-items:flex-end"><div class="field" style="flex:1;min-width:260px"><label for="orgname">School or district name</label><input id="orgname" type="text" maxlength="120" autocomplete="organization" required></div><button class="btn" type="submit">Save the name</button></form>
+        <p id="nameerr" class="notice warn" hidden></p></section>` : ''}
+      ${rows.length === 0 && !pending ? `<section class="surface stack" id="start" style="margin:16px 0"><h2>Getting started</h2><ol class="gs">
+        <li><strong>Set a finish date and a time to work.</strong> Decide the date you want staff finished, and when they can work on the course during the school day, such as a PD day, a prep period or a set hour each week. ${selfServe ? 'Tell staff both dates when you hand out their access.' : 'Write both on the cover sheet, so staff know when to take the course.'}</li>
         <li><strong>Assign licenses below.</strong> Enter each person's name and school email. Review the list, then confirm. ${data.mail ? 'Each person gets an email with a Start my course button and their own course key.' : 'You will see each person’s key 1 time to share with them.'}</li>
-        <li><strong>Know when licenses lock.</strong> You can correct an email or remove an assignment until the person signs in for the first time or 48 hours pass, whichever comes first.</li>
-        <li><strong>Hand out the cover sheet.</strong> It tells staff when, where and who to ask.</li>
+        <li><strong>Know when licenses lock.</strong> You can correct an email or remove an assignment until the person signs in for the first time or 48 hours pass, whichever comes first. After that, a license can move once, to the person who replaces someone who leaves.</li>
+        ${selfServe ? '' : '<li><strong>Hand out the cover sheet.</strong> It tells staff when, where and who to ask.</li>'}
         <li><strong>Come back each week.</strong> Your roster shows who is in progress, who passed and who needs time.</li></ol></section>` : ''}
       <div class="stats" id="stats"><div class="stat"><b>${n('passed')}</b><span>Passed</span></div><div class="stat"><b>${n('reworking')}</b><span>Reworking the knowledge check</span></div><div class="stat"><b>${n('in_progress')}</b><span>In progress</span></div><div class="stat"><b>${n('not_started')}</b><span>Not started</span></div><div class="stat"><b>${o.seats - o.used}</b><span>Licenses left</span></div></div>
-      <section class="surface stack" id="addsec" style="margin-bottom:24px"><h2>Add staff</h2>
+      ${pending ? '' : `<section class="surface stack" id="addsec" style="margin-bottom:24px"><h2>Add staff</h2>
         <p class="small muted">Each adult needs their own license. Enter their full name and school email. The name greets them in their invitation and fills in their certificate.</p>
         <div class="tablewrap"><table class="ros" id="people"><thead><tr><th style="width:42%">Full name</th><th>School email</th></tr></thead><tbody>${Array.from({ length: Math.max(1, Math.min(o.seats - o.used, 5)) }, () => personRow(o.expired)).join('')}</tbody></table></div>
         <div class="row"><button class="btn quiet" type="button" id="addrow" ${o.expired ? 'disabled' : ''}>Add another person</button><button class="linkbtn" type="button" id="pastebtn" ${o.expired ? 'disabled' : ''}>Paste a list from a spreadsheet</button></div>
@@ -99,32 +112,42 @@
         <p class="notice small" style="margin:0"><strong>Before you assign.</strong> Each license belongs to 1 named adult, who signs in with the exact email you enter. You can correct an email or remove an assignment until that person signs in for the first time or 48 hours pass, whichever comes first. Then the license is locked to them.</p>
         <div id="review"></div>
         <div class="row"><button class="btn" id="add" type="button" ${o.expired ? 'disabled' : ''}>Review assignments</button><span class="small muted">${data.mail ? 'Each person gets an email with a Start my course button and their own key.' : 'You will see each key 1 time. Download the list and share each key with its owner.'} Check spelling: a license locks to its email once the person signs in, or after 48 hours.</span></div>
-      </section>
+      </section>`}
       <section class="surface stack" id="rostersec"><div class="row" style="justify-content:space-between"><h2>Your roster</h2>
         <div class="row"><label class="small" for="flt">Show</label><select id="flt"><option value="all">Everyone</option>${Object.entries(LABEL).map(([k, v]) => `<option value="${k}" ${filter === k ? 'selected' : ''}>${v}</option>`).join('')}</select><button class="btn secondary" id="csv" type="button" data-tour="csv">Download roster</button></div></div>
         <p class="small muted">You see each person's name, grade level or placement, status, knowledge check score and certificate code. Written answers stay private to each learner.</p>
         ${shown.length ? `<div class="tablewrap"><table class="ros"><thead><tr><th>Staff member</th><th>Status</th><th>Lessons and scenarios</th><th>Knowledge check</th><th>Completed</th><th>Certificate code</th><th>Actions</th></tr></thead><tbody>
-        ${shown.map(r => `<tr><td>${r.name ? `<strong>${esc(r.name)}</strong><br>` : ''}${esc(r.email)}${r.placement ? `<br><span class="small muted">${esc(r.placement)}</span>` : ''}</td><td><span class="pill ${r.status}">${LABEL[r.status]}</span></td><td>${r.items_done} of ${r.items_total}</td>
+        ${shown.map(r => `<tr><td>${r.name ? `<strong>${esc(r.name)}</strong><br>` : ''}${esc(r.email)}${r.placement ? `<br><span class="small muted">${esc(r.placement)}</span>` : ''}${r.reassigned ? '<br><span class="small muted">Took over a license from someone who left</span>' : ''}</td><td><span class="pill ${r.status}">${LABEL[r.status]}</span></td><td>${r.items_done} of ${r.items_total}</td>
           <td>${r.score != null ? `${r.score} of ${r.total}` : ''}${r.attempts ? `<br><span class="small muted">${r.attempts} ${r.attempts === 1 ? 'try' : 'tries'}</span>` : ''}</td><td>${esc(day(r.completed_at))}</td><td class="keys">${esc(r.certificate_id || '')}</td>
-          <td class="acts"><button class="linkbtn" data-act="new-key" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Send a new key</button>${r.fix_until ? `<br><button class="linkbtn" data-act="fix" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Correct email</button> <span class="small muted">or</span> <button class="linkbtn" data-act="remove" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Remove assignment</button><br><span class="small muted">Until ${esc(when(r.fix_until))}, or until they sign in</span>` : `<br><span class="small muted">Locked to this person${r.status === 'not_started' ? ' (48 hours passed)' : ' (signed in)'}</span>`}</td></tr>`).join('')}</tbody></table></div>`
-        : `<p class="muted">${rows.length ? 'Nobody matches that filter.' : 'Nobody is on your roster yet. Add your first staff member above.'}</p>`}
-        <p class="small muted">Each license belongs to 1 named adult. You can fix a misspelled email or remove a license until that person signs in or 48 hours pass, whichever comes first. After that it is locked to them, so 1 license can never be shared. Send a new key replaces a lost key for the same person. Need help? Email ${esc(data.support)}.</p>
+          <td class="acts"><button class="linkbtn" data-act="new-key" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Send a new key</button>${r.fix_until ? `<br><button class="linkbtn" data-act="fix" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Correct email</button> <span class="small muted">or</span> <button class="linkbtn" data-act="remove" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Remove assignment</button><br><span class="small muted">Until ${esc(when(r.fix_until))}, or until they sign in</span>` : `<br><span class="small muted">Locked to this person${r.status === 'not_started' ? ' (48 hours passed)' : ' (signed in)'}</span>${r.reassignable ? `<br><button class="linkbtn" data-act="reassign" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Left the school? Reassign this license</button>` : r.reassigned ? '<br><span class="small muted">This license was already reassigned once</span>' : ''}`}</td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="muted">${rows.length ? 'Nobody matches that filter.' : pending ? 'Name your school above, then add your first staff member.' : 'Nobody is on your roster yet. Add your first staff member above.'}</p>`}
+        <p class="small muted">Each license belongs to 1 named adult. You can fix a misspelled email or remove a license until that person signs in or 48 hours pass, whichever comes first. After that it is locked to them, so 1 license can never be shared. If someone leaves your school, their license can go to 1 other staff member, once. Send a new key replaces a lost key for the same person. Need help? Email ${esc(data.support)}.</p>
       </section>`;
     flash = '';
     document.getElementById('flt').addEventListener('change', e => { filter = e.target.value; render(); });
     document.getElementById('csv').addEventListener('click', async () => { const r = await call('admin/roster.csv', { raw: true }); if (r.ok) download('paraprofessional-practice-roster.csv', await r.text(), 'text/csv'); });
-    document.getElementById('add').addEventListener('click', review);
-    const tb = document.querySelector('#people tbody');
-    document.getElementById('addrow').addEventListener('click', () => tb.insertAdjacentHTML('beforeend', personRow(false)));
-    document.getElementById('pastebtn').addEventListener('click', () => { document.getElementById('pastebox').hidden = false; document.getElementById('paste').focus(); });
-    document.getElementById('usepaste').addEventListener('click', () => {
-      const list = document.getElementById('paste').value.split(/\r?\n/).map(parseLine).filter(Boolean);
-      const empty = [...tb.querySelectorAll('.prow')].filter(r => !r.querySelector('.pn').value.trim() && !r.querySelector('.pe').value.trim()); empty.forEach(r => r.remove());
-      list.forEach(p => tb.insertAdjacentHTML('beforeend', personRow(false, p.name, p.email)));
-      document.getElementById('pastebox').hidden = true; document.getElementById('paste').value = '';
+    const nf = document.getElementById('namef');
+    if (nf) nf.addEventListener('submit', async ev => {
+      ev.preventDefault(); const name = document.getElementById('orgname').value.replace(/\s+/g, ' ').trim(), ne = document.getElementById('nameerr');
+      if (name.length < 2) { ne.textContent = 'Enter your school or district name.'; ne.hidden = false; return; }
+      try { await call('admin/school-name', { body: { name } }); flash = `<p class="notice">Saved. Your school is ${esc(name)}. Now add your staff below.</p>`; await load(); }
+      catch (e) { if (e.message === 'signed_out') return; ne.textContent = 'We could not save that name. Try again.'; ne.hidden = false; }
     });
+    const addBtn = document.getElementById('add');
+    if (addBtn) {
+      addBtn.addEventListener('click', review);
+      const tb = document.querySelector('#people tbody');
+      document.getElementById('addrow').addEventListener('click', () => tb.insertAdjacentHTML('beforeend', personRow(false)));
+      document.getElementById('pastebtn').addEventListener('click', () => { document.getElementById('pastebox').hidden = false; document.getElementById('paste').focus(); });
+      document.getElementById('usepaste').addEventListener('click', () => {
+        const list = document.getElementById('paste').value.split(/\r?\n/).map(parseLine).filter(Boolean);
+        const empty = [...tb.querySelectorAll('.prow')].filter(r => !r.querySelector('.pn').value.trim() && !r.querySelector('.pe').value.trim()); empty.forEach(r => r.remove());
+        list.forEach(p => tb.insertAdjacentHTML('beforeend', personRow(false, p.name, p.email)));
+        document.getElementById('pastebox').hidden = true; document.getElementById('paste').value = '';
+      });
+    }
     app.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act, b.dataset.email)));
-    if (!seenTour()) setTimeout(() => tour(0), 300);
+    if (!seenTour() && !pending) setTimeout(() => tour(0), 300);
   }
 
   // ---------- setup tour ----------
@@ -133,9 +156,10 @@
     { el: '#stats', t: 'Your numbers', b: 'See who passed, who is working, and who has not started. Licenses left shows how many you can still give.' },
     { el: '#addsec', t: 'Assign licenses', b: 'Type each person\'s name and school email on its own line, or paste a list from a spreadsheet. Select Review assignments, check each one, then select Confirm and send invitations. Each adult gets their own email, greeted by name, with a Start my course button and a personal course key. Their name also fills in their certificate.' },
     { el: '#rostersec', t: 'Your roster', b: 'Name, grade level or placement, status, progress, the knowledge check score and the certificate code for each person. Written answers stay private to each learner.' },
-    { el: '.acts', t: 'When licenses lock', b: 'You can correct an email or remove an assignment until the person signs in for the first time or 48 hours pass, whichever comes first. Then the license is locked to that person. Send a new key helps the same person if they lose theirs, and it does not use another license.' },
+    { el: '.acts', t: 'When licenses lock', b: 'You can correct an email or remove an assignment until the person signs in for the first time or 48 hours pass, whichever comes first. Then the license is locked to that person. If they leave your school, you can reassign their license once to the person who replaces them. Send a new key helps the same person if they lose theirs, and it does not use another license.' },
     { el: '[data-tour="csv"]', t: 'Keep a record', b: 'Download roster gives you a spreadsheet for your files or your district.' },
-    { t: 'You are ready', b: 'Hand out the cover sheet so staff know their finish date and when to work on the course. Questions? Email info@intentionaleducation.us.' },
+    // A school that bought online has no cover sheet from us, so its last step says so in other words.
+    { t: 'You are ready', get b() { return data && data.org && data.org.source === 'payhip' ? 'Tell staff their finish date and when to work on the course. Questions? Email info@intentionaleducation.us.' : 'Hand out the cover sheet so staff know their finish date and when to work on the course. Questions? Email info@intentionaleducation.us.'; } },
   ];
   function tour(i) {
     document.querySelectorAll('.tour-card,.tour-on').forEach(x => x.classList.contains('tour-card') ? x.remove() : x.classList.remove('tour-on'));
@@ -191,7 +215,7 @@
       const added = out.results.filter(r => r.result === 'added'), other = out.results.filter(r => r.result !== 'added');
       flash = (added.length ? keyBox(`${added.length} staff added`, added) : '') +
         (other.length ? `<div class="notice warn" style="margin:16px 0"><p><strong>${other.length} not added</strong></p><ul>${other.map(r => `<li>${esc(r.email)}: ${RESULT[r.result] || 'Not added'}</li>`).join('')}</ul></div>` : '');
-    } catch (e) { if (e.message === 'signed_out') return; flash = `<p class="notice warn">${e.message === 'too_many' ? 'Add up to 200 emails at a time.' : e.message === 'license_expired' ? 'Your license has ended.' : 'We could not add those emails. Try again.'}</p>`; }
+    } catch (e) { if (e.message === 'signed_out') return; flash = `<p class="notice warn">${e.message === 'too_many' ? 'Add up to 200 emails at a time.' : e.message === 'license_expired' ? 'Your license has ended.' : e.message === 'school_name_required' ? 'Name your school first. The form is at the top of this page.' : 'We could not add those emails. Try again.'}</p>`; }
     await load(); afterRender();
   }
   async function act(kind, email) {
@@ -202,8 +226,16 @@
         if (!to || to.toLowerCase() === email) return;
         const out = await call('admin/fix-email', { body: { email, new_email: to } }); flash = keyBox(`Corrected. The license now belongs to ${out.email}. The key sent to ${email} no longer works. The 48-hour window does not restart.`, [out]);
       }
+      else if (kind === 'reassign') {
+        // One move per license, for a staff member who left. The departing person keeps any certificate they earned.
+        const to = (prompt(`${email} left your school? Type the school email of the staff member who takes over this license. This can be done once per license, and ${email} loses access.`) || '').trim();
+        if (!to || to.toLowerCase() === email) return;
+        const name = (prompt('Their full name, as it should print on their certificate:') || '').trim();
+        if (!confirm(`Reassign the license from ${email} to ${to}${name ? ` (${name})` : ''}? ${email} can no longer sign in. Any certificate they earned stays valid, and they leave your roster, so download your roster first if you need their record. This license cannot be moved again.`)) return;
+        const out = await call('admin/reassign', { body: { email, new_email: to, new_name: name } }); flash = keyBox(`Reassigned. The license now belongs to ${out.email}. ${email} no longer has access.`, [out]);
+      }
       else { if (!confirm(`Remove the assignment for ${email}? Their key stops working and the license becomes available again for another staff member.`)) return; await call('admin/remove', { body: { email } }); flash = `<p class="notice">The assignment for ${esc(email)} was removed. That license is available again.</p>`; }
-    } catch (e) { if (e.message === 'signed_out') return; const M = { already_started: 'This person has signed in, so the license is locked to them.', locked: 'More than 48 hours have passed, so the license is locked to this person. Email info@intentionaleducation.us if something is wrong.', already_has_access: 'That email already has access to the course.', invalid_email: 'That is not a complete email address.', same_email: 'That is the same email.' }; flash = `<p class="notice warn">${M[e.message] || 'That did not work. Try again.'}</p>`; }
+    } catch (e) { if (e.message === 'signed_out') return; const M = { already_started: 'This person has signed in, so the license is locked to them. If they left your school, use Reassign this license.', locked: 'More than 48 hours have passed, so the license is locked to this person. If they left your school, use Reassign this license. Email info@intentionaleducation.us if something else is wrong.', already_has_access: 'That email already has access to the course.', invalid_email: 'That is not a complete email address.', same_email: 'That is the same email.', use_correct_or_remove: 'This license is still in its 48-hour window. Use Correct email or Remove assignment instead. They cost nothing.', already_reassigned: 'This license was already reassigned once. It cannot move again.', license_expired: 'Your license has ended.' }; flash = `<p class="notice warn">${M[e.message] || 'That did not work. Try again.'}</p>`; }
     await load(); afterRender();
   }
 
