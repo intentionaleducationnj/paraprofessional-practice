@@ -122,10 +122,22 @@
           <td class="acts"><button class="linkbtn" data-act="new-key" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Send a new key</button>${r.fix_until ? `<br><button class="linkbtn" data-act="fix" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Correct email</button> <span class="small muted">or</span> <button class="linkbtn" data-act="remove" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Remove assignment</button><br><span class="small muted">Until ${esc(when(r.fix_until))}, or until they sign in</span>` : `<br><span class="small muted">Locked to this person${r.status === 'not_started' ? ' (48 hours passed)' : ' (signed in)'}</span>${r.reassignable ? `<br><button class="linkbtn" data-act="reassign" data-email="${esc(r.email)}" ${o.expired ? 'disabled' : ''}>Left the school? Reassign this license</button>` : r.reassigned ? '<br><span class="small muted">This license was already reassigned once</span>' : ''}`}</td></tr>`).join('')}</tbody></table></div>`
         : `<p class="muted">${rows.length ? 'Nobody matches that filter.' : pending ? 'Name your school above, then add your first staff member.' : 'Nobody is on your roster yet. Add your first staff member above.'}</p>`}
         <p class="small muted">Each license belongs to 1 named adult. You can fix a misspelled email or remove a license until that person signs in or 48 hours pass, whichever comes first. After that it is locked to them, so 1 license can never be shared. If someone leaves your school, their license can go to 1 other staff member, once. Send a new key replaces a lost key for the same person. Need help? Email ${esc(data.support)}.</p>
-      </section>`;
+      </section>${data.leaderCard && !o.expired && !pending ? `
+      <section class="surface stack" id="leadersec" style="margin-top:24px"><h2>SPRINT Leader Card for your teachers</h2>
+        <p>Your school license includes the SPRINT Leader Card. It is one page a teacher uses to lead a SPRINT meeting with a paraprofessional. It starts with 1 moment of the day or 1 situation they both saw, then takes them through each step with its minutes, questions and sentence starters for the teacher and the paraprofessional.</p>
+        <div class="row"><button class="btn secondary" id="leadercard" type="button">Download the SPRINT Leader Card</button><span class="small muted">Print 1 for each teacher who works with a paraprofessional on your roster. It is for your school's staff only.</span></div>
+      </section>` : ''}`;
     flash = '';
     document.getElementById('flt').addEventListener('change', e => { filter = e.target.value; render(); });
     document.getElementById('csv').addEventListener('click', async () => { const r = await call('admin/roster.csv', { raw: true }); if (r.ok) download('paraprofessional-practice-roster.csv', await r.text(), 'text/csv'); });
+    const lc = document.getElementById('leadercard');
+    if (lc) lc.addEventListener('click', async () => {
+      lc.disabled = true;
+      try { const r = await call('admin/leader-card.pdf', { raw: true }); if (r.ok) { download('Paraprofessional_Practice_SPRINT_Leader_Card.pdf', await r.blob(), 'application/pdf'); return; } }
+      catch (e) { if (e.message === 'signed_out') return; }
+      finally { lc.disabled = false; }
+      flash = `<p class="notice warn">The SPRINT Leader Card did not download. Try again in a minute. If it still does not download, write to ${esc(data.support)}.</p>`; render();
+    });
     const nf = document.getElementById('namef');
     if (nf) nf.addEventListener('submit', async ev => {
       ev.preventDefault(); const name = document.getElementById('orgname').value.replace(/\s+/g, ' ').trim(), ne = document.getElementById('nameerr');
