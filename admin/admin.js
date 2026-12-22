@@ -126,6 +126,11 @@
       <section class="surface stack" id="leadersec" style="margin-top:24px"><h2>SPRINT Leader Card for your teachers</h2>
         <p>Your school license includes the SPRINT Leader Card. It is one page a teacher uses to lead a SPRINT meeting with a paraprofessional. It starts with 1 moment of the day or 1 situation they both saw, then takes them through each step with its minutes, questions and sentence starters for the teacher and the paraprofessional.</p>
         <div class="row"><button class="btn secondary" id="leadercard" type="button">Download the SPRINT Leader Card</button><span class="small muted">Print 1 for each teacher who works with a paraprofessional on your roster. It is for your school's staff only.</span></div>
+      </section>` : ''}${Array.isArray(data.teacherPages) && data.teacherPages.length && !o.expired && !pending ? `
+      <section class="surface stack" id="pagesec" style="margin-top:24px"><h2>SPRINT meeting pages for your teachers</h2>
+        <p>Your staff learn the SPRINT in Lesson 1, then fill in these pages with their teacher at the sprint. Print blank copies for the teachers who meet with them, so both adults work from the same page.</p>
+        <div style="border-bottom:1px solid var(--rule)">${data.teacherPages.map(p => `<div class="row" style="justify-content:space-between;border-top:1px solid var(--rule);padding:14px 0"><div style="flex:1;min-width:220px"><strong>${esc(p.title)}</strong><br>${esc(p.what)}<br><span class="small muted">From ${esc(p.from)}</span></div><button class="btn secondary" type="button" data-page="${esc(p.id)}" aria-label="Download ${esc(p.title)}">Download</button></div>`).join('')}</div>
+        <p class="small muted">Blank pages from the course. They are for your school's staff only.</p>
       </section>` : ''}`;
     flash = '';
     document.getElementById('flt').addEventListener('change', e => { filter = e.target.value; render(); });
@@ -137,6 +142,14 @@
       catch (e) { if (e.message === 'signed_out') return; }
       finally { lc.disabled = false; }
       flash = `<p class="notice warn">The SPRINT Leader Card did not download. Try again in a minute. If it still does not download, write to ${esc(data.support)}.</p>`; render();
+    });
+    for (const b of document.querySelectorAll('#pagesec button[data-page]')) b.addEventListener('click', async () => {
+      const page = (data.teacherPages || []).find(p => p.id === b.dataset.page); if (!page) return;
+      b.disabled = true;
+      try { const r = await call(`admin/teacher-page/${encodeURIComponent(page.id)}.pdf`, { raw: true }); if (r.ok) { download(page.file || `Paraprofessional_Practice_${page.id}.pdf`, await r.blob(), 'application/pdf'); return; } }
+      catch (e) { if (e.message === 'signed_out') return; }
+      finally { b.disabled = false; }
+      flash = `<p class="notice warn">${esc(page.title)} did not download. Try again in a minute. If it still does not download, write to ${esc(data.support)}.</p>`; render();
     });
     const nf = document.getElementById('namef');
     if (nf) nf.addEventListener('submit', async ev => {
