@@ -215,7 +215,7 @@
 
   const pager = (left, right) => `<nav class="pager" aria-label="Previous and next"><a class="btn quiet" href="${left[0]}">${esc(left[1])}</a><a class="btn secondary" href="${right[0]}">${esc(right[1])}</a></nav>`;
   const crumb = (...x) => `<p class="crumb"><a href="#/home">Course home</a> › ${x.join(' › ')}</p>`;
-  const money = c => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
+  const money = c => `$${(c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
   const mailto = (subject, body = '') => `mailto:${C.course.support.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ''}`;
   const state = n => (me?.progress.find(p => p.item_key === `lesson-${n}`) || {}).status || 'not_started';
   const PILL = { not_started: ['', 'Not started', 'Start'], in_progress: ['progress', 'In progress', 'Continue'], complete: ['done', 'Complete', 'Review'] };
