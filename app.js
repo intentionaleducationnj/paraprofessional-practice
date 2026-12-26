@@ -117,7 +117,7 @@
         try { await r.fn(...m.slice(1)); }
         catch (e) {
           if (e.status === 401) { app.innerHTML = view.signin('Your session ended. Sign in again to continue. Your saved work is safe.'); }
-          else if (e.status === 403) { app.innerHTML = view.noAccess(); }
+          else if (e.status === 403) { if (me && e.data?.error === 'not_entitled') me = { ...me, entitled: false, reason: e.data.reason }; app.innerHTML = view.noAccess(); wire.noAccess(); }
           else { app.innerHTML = h`<div class="notice err"><strong>Something went wrong.</strong> ${e.message}. <button class="linkbtn" onclick="location.reload()">Reload</button></div>`; }
         }
         app.setAttribute('aria-busy', 'false');
@@ -250,6 +250,7 @@
       </section>`;
     },
     noAccess() {
+      if (me?.reason === 'school_license_ended') return view.schoolEnded();
       return h`<section class="reading center fade" style="max-width:640px">
         <p class="eyebrow">Signed in as ${me?.email || ''}</p><h1>This email does not have course access yet</h1>
         <p>Course access is tied to the email address used at checkout. If you purchased in the last few minutes, wait 2 minutes while we confirm the purchase, then choose Check again.</p>
@@ -258,6 +259,26 @@
           <p style="margin:0"><strong>Not purchased yet?</strong> The course is sold through Payhip. Access begins after checkout.</p>
         </div>
         <div class="row" style="margin-top:20px"><button class="btn secondary" id="recheck">Check again</button><button class="btn quiet" id="signout2">Sign out</button></div>
+      </section>`;
+    },
+    // The school's license ended. The person can buy the course again, or download the tools that came with it.
+    schoolEnded() {
+      return h`<section class="reading center fade" style="max-width:640px">
+        <p class="eyebrow">Signed in as ${me?.email || ''}</p><h1>Your access to this course has ended</h1>
+        <p>Your school’s license has ended, so the lessons are closed. You can buy the course again or download your tools. Your work is saved, and any certificate you earned is still valid.</p>
+        <div class="surface stack">
+          <h2 style="margin:0">Buy the course again</h2>
+          <p style="margin-bottom:0">You will get the updated version with your saved work in it. There are no refunds.</p>
+          <ol class="steps" style="margin-top:16px"><li><div>Buy it with the same email you use here.</div></li><li><div>Come back to this page and select Sign out.</div></li><li><div>Sign in with that email and the course key on your Payhip receipt.</div></li></ol>
+          <div class="row"><a class="btn" id="buyagain" href="https://payhip.com/b/m0OU3" target="_blank" rel="noopener">Buy the course again</a></div>
+        </div>
+        <div class="surface stack" style="margin-top:16px">
+          <h2 style="margin:0">Download your tools</h2>
+          <p style="margin-bottom:0">You can still download the 13 printable tools and the 1-page SPRINT agenda for team meetings.</p>
+          <div class="row"><a class="btn secondary" id="gettools" href="./tools/_all.pdf" download="Paraprofessional_Practice_13_Tools.pdf">Download the 13 tools</a><a class="btn secondary" id="getagenda" href="./tools/sprint-agenda.pdf" download="Paraprofessional_Practice_SPRINT_Agenda.pdf">Download the agenda</a></div>
+        </div>
+        <p style="margin-top:20px">If your school buys the course again, your administrator can add you. You will get an email with a new key. If you have been added, select Check again.</p>
+        <div class="row" style="margin-top:20px"><button class="btn quiet" id="recheck">Check again</button><button class="btn quiet" id="signout2">Sign out</button></div>
       </section>`;
     },
     welcome() {
@@ -517,6 +538,7 @@
       <section class="block"><h2>Built on New Jersey rules</h2><p>Definitions follow N.J.A.C. 6A:14 and federal law, including IDEA, Section 504, and FERPA. The workbook includes a reference to the New Jersey Professional Standards for Teachers. The course is supplemental professional learning. It is not approved by the New Jersey Department of Education, and it is not a license, state certification, or continuing education credit.</p></section>
       <section class="block"><h2>Where your district’s rules fit</h2><p>The course never replaces local policy. Every lesson tells staff to follow your school’s procedures, and workbook page 45 gives each staff member a page to fill in with your rules.</p>${li(GUIDES.schoolRules.map(esc))}</section>
       <section class="block"><h2>New hires and veterans</h2><p>New hires start with the first-month guide. Experienced staff move quickly through familiar basics and spend their time on harder classroom decisions, data, and role alignment. Each staff member works in their own account.</p></section>
+      <section class="block"><h2>How long access lasts</h2><p>Access ends after 12 months. After that, your staff can still sign in to download the 13 printable tools, and their certificates stay valid. Your school can buy the course again, and your staff will get the updated version with their saved work in it. There are no refunds.</p></section>
       <section class="block"><h2>Verifying completion</h2><p>Each certificate carries a verification code that anyone can confirm on this site. For group licenses, such as a cohort of 40 staff, each staff member gets their own account, and Intentional Education sends your designated contact a completion report with each person’s completion date, course hours, knowledge check score, and verification code.</p></section>
       <section class="surface"><h2 style="margin-top:0">Bring it to your team</h2><p>Email <a href="${mailto}">${esc(g.email)}</a> with your school or district name, the number of staff, and your timeline.</p><p style="margin:0"><a class="btn" href="${mailto}">Email about group licensing</a></p></section></article>`;
   }
