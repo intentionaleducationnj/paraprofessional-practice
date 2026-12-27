@@ -204,7 +204,7 @@
               <li><b>Your certificate</b><span>The Intentional Paraprofessional certificate, with your name and school.</span></li>
             </ol>
             <aside class="callout"><b>About 6 hours, at your own pace.</b><span>Your work saves to your account, so you can stop and pick up on any device.</span></aside>
-            <p class="fine">Purchased through Payhip. Access is tied to the email used at checkout.</p>
+            <p class="fine">Purchased through Payhip. Access is tied to the email used at checkout and ends 12 months after you buy the course.</p>
           </div>
         </div>
         <section class="founder-teaser"><p class="kicker">From the founder</p>${paras(c.founderLetter.paragraphs.slice(0, 2))}<p class="sig">${c.founderLetter.signature}<span>${c.founderLetter.role}</span></p><p><a class="btn quiet" href="https://payhip.com/b/KG3NZ">Try Lesson 1 free</a></p></section>
@@ -250,7 +250,7 @@
       </section>`;
     },
     noAccess() {
-      if (me?.reason === 'school_license_ended') return view.schoolEnded();
+      if (me?.reason === 'school_license_ended' || me?.reason === 'own_access_ended') return view.accessEnded(me.reason === 'own_access_ended');
       return h`<section class="reading center fade" style="max-width:640px">
         <p class="eyebrow">Signed in as ${me?.email || ''}</p><h1>This email does not have course access yet</h1>
         <p>Course access is tied to the email address used at checkout. If you purchased in the last few minutes, wait 2 minutes while we confirm the purchase, then choose Check again.</p>
@@ -261,15 +261,16 @@
         <div class="row" style="margin-top:20px"><button class="btn secondary" id="recheck">Check again</button><button class="btn quiet" id="signout2">Sign out</button></div>
       </section>`;
     },
-    // The school's license ended. The person can buy the course again, or download the tools that came with it.
-    schoolEnded() {
+    // The school's license ended, or the 12 months of a course bought alone (own). The person can buy the course again, or download the
+    // tools that came with it.
+    accessEnded(own) {
       return h`<section class="reading center fade" style="max-width:640px">
         <p class="eyebrow">Signed in as ${me?.email || ''}</p><h1>Your access to this course has ended</h1>
-        <p>Your school’s license has ended, so the lessons are closed. You can buy the course again or download your tools. Your work is saved, and any certificate you earned is still valid.</p>
+        <p>${own ? 'Your 12 months of access have ended' : 'Your school’s license has ended'}, so the lessons are closed. You can buy the course again or download your tools. Your work is saved, and any certificate you earned is still valid.</p>
         <div class="surface stack">
           <h2 style="margin:0">Buy the course again</h2>
           <p style="margin-bottom:0">You will get the updated version with your saved work in it. There are no refunds.</p>
-          <ol class="steps" style="margin-top:16px"><li><div>Buy it with the same email you use here.</div></li><li><div>Come back to this page and select Sign out.</div></li><li><div>Sign in with that email and the course key on your Payhip receipt.</div></li></ol>
+          <ol class="steps" style="margin-top:16px"><li><div>Buy it with the same email you use here.</div></li><li><div>Come back to this page and select Sign out.</div></li><li><div>Sign in with that email and the course key on your ${own ? 'new ' : ''}Payhip receipt.</div></li></ol>
           <div class="row"><a class="btn" id="buyagain" href="https://payhip.com/b/m0OU3" target="_blank" rel="noopener">Buy the course again</a></div>
         </div>
         <div class="surface stack" style="margin-top:16px">
@@ -277,8 +278,8 @@
           <p style="margin-bottom:0">You can still download the 13 printable tools and the 1-page SPRINT agenda for team meetings.</p>
           <div class="row"><a class="btn secondary" id="gettools" href="./tools/_all.pdf" download="Paraprofessional_Practice_13_Tools.pdf">Download the 13 tools</a><a class="btn secondary" id="getagenda" href="./tools/sprint-agenda.pdf" download="Paraprofessional_Practice_SPRINT_Agenda.pdf">Download the agenda</a></div>
         </div>
-        <p style="margin-top:20px">If your school buys the course again, your administrator can add you. You will get an email with a new key. If you have been added, select Check again.</p>
-        <div class="row" style="margin-top:20px"><button class="btn quiet" id="recheck">Check again</button><button class="btn quiet" id="signout2">Sign out</button></div>
+        ${own ? '' : raw(`<p style="margin-top:20px">If your school buys the course again, your administrator can add you. You will get an email with a new key. If you have been added, select Check again.</p>`)}
+        <div class="row" style="margin-top:20px">${own ? '' : raw('<button class="btn quiet" id="recheck">Check again</button>')}<button class="btn quiet" id="signout2">Sign out</button></div>
       </section>`;
     },
     welcome() {
@@ -345,6 +346,7 @@
         <p class="kicker">Paraprofessional Practice</p>
         <h1>${me.profile?.display_name ? `Welcome, ${esc(me.profile.display_name.trim().split(/\s+/)[0])}` : 'Welcome. We are glad you are here.'}</h1>
         <p class="lede">You do important work, and you deserve to feel prepared for it. This is your space to get clear on your role, practice real classroom decisions, and leave with tools you can use tomorrow. Your work saves as you go, so come back whenever you are ready.</p>
+        ${me.ends_at ? raw(`<p class="muted" id="accessends">Your access ends on ${esc(new Date(me.ends_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' }))}.</p>`) : ''}
         ${me.notice ? raw(`<p class="notice warn">${esc(me.notice)}</p>`) : ''}
         <div class="dash-top">
           ${raw(nextCard)}
