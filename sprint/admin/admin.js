@@ -35,7 +35,7 @@
       <form class="surface" style="margin-top:20px" novalidate><div class="field"><label for="em">Your school email</label><input id="em" type="email" autocomplete="email" value="${esc(filled.email)}"></div>
       <div class="field"><label for="ky">Your administrator key<span class="hint">It is in your administrator email. There is no password.</span></label><input id="ky" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IE-XXXX-XXXX-XXXX" value="${esc(filled.key)}"></div>
       <p class="notice warn" role="alert" hidden></p><button class="btn" type="submit">Sign in</button><p style="margin:16px 0 0"><button type="button" class="linkbtn" data-lost>Email me my administrator key</button></p></form>
-      <p class="small muted" style="margin-top:20px">If your school just bought a pack, your administrator email arrives within a few minutes. If it has not, enter the email you used at checkout and select Email me my administrator key.</p>
+      <p class="small muted" style="margin-top:20px">Your administrator email arrives once we set up your school’s licenses. If you cannot find it, enter your email and select Email me my administrator key.</p>
       <p class="small muted">Are you taking the course yourself? <a href="../">Go to the course</a>.</p></div>`;
     const err = $('form .notice'), say = t => { err.textContent = t; err.hidden = false; }, b = $('form .btn');
     $('form').onsubmit = async e => {
