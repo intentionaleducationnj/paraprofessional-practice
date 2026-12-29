@@ -46,7 +46,7 @@
         <button class="btn" type="submit">Sign in</button>
         <p class="small"><button type="button" class="linkbtn" id="lost">Email me my administrator key</button></p>
       </form>
-      <p class="small muted">Just bought a school pack? Your administrator email arrives within a few minutes of your purchase. If it has not, enter the email you used at checkout above and select Email me my administrator key.</p>
+      <p class="small muted">Your administrator email arrives once we set up your school’s licenses. If you cannot find it, enter your email above and select Email me my administrator key.</p>
       <p class="small muted">Taking the course yourself? <a href="./">Go to the course sign-in</a>.</p></article>`;
     const err = document.getElementById('err');
     if (pre) { document.getElementById('em').value = pre.email; document.getElementById('ky').value = pre.key; }
